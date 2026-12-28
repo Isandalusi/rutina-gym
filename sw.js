@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kratos-gym-v1';
+const CACHE_NAME = 'kratos-gym-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -10,16 +10,22 @@ const STATIC_ASSETS = [
   './vendor/qrcode.min.js',
   './vendor/xlsx.full.min.js',
   './images/exercises/banco_scott.jpg',
+  './images/exercises/bici_fija.jpg',
   './images/exercises/camilla_isquios.jpg',
+  './images/exercises/crunch_polea.jpg',
   './images/exercises/curl_barra.jpg',
   './images/exercises/dorsalera_polea.jpg',
   './images/exercises/extension_polea.jpg',
+  './images/exercises/extension_sobre_cabeza.jpg',
+  './images/exercises/face_pull.jpg',
   './images/exercises/gemelos_parado.jpg',
   './images/exercises/hack.jpg',
   './images/exercises/martillo.jpg',
+  './images/exercises/movilidad_plancha.jpg',
   './images/exercises/peck_deck.jpg',
   './images/exercises/prensa_45.jpg',
   './images/exercises/press_hammer.jpg',
+  './images/exercises/press_inclinado.jpg',
   './images/exercises/press_maquina.jpg',
   './images/exercises/press_plano.jpg',
   './images/exercises/remo_polea_baja.jpg',

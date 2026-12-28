@@ -33,6 +33,22 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    .day-btn-compact {
+      min-width: 56px;
+      flex: 1 1 0%;
+    }
+    .line-through-muted {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+    .flex-wrap-custom {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+    }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
   </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans pb-28 transition-colors duration-200">
@@ -69,41 +85,31 @@
   <!-- MAIN APP CONTAINER -->
   <main class="flex-1 max-w-md mx-auto w-full px-4 pt-3 pb-8">
     
-    <!-- SUB-TABS: RUTINA FULL-BODY / CLÁSICA / COMIDAS -->
-    <div id="subtabs-bar" class="flex bg-white dark:bg-slate-900 p-1 rounded-2xl border border-slate-200 dark:border-slate-800 mb-3.5 shadow-sm">
-      <button class="tab-btn flex-1 py-2 text-xs font-bold rounded-xl transition text-center bg-sky-500 text-white shadow-sm active:scale-95" data-tab="fullbody">
+    <!-- SUB-TABS: TORSO-PIERNA / FULL-BODY / CLÁSICA / COMIDAS -->
+    <div id="subtabs-bar" class="flex bg-white dark:bg-slate-900 p-1 rounded-2xl border border-slate-200 dark:border-slate-800 mb-3.5 shadow-sm gap-1">
+      <button class="tab-btn flex-1 py-2 px-1.5 text-[11px] font-bold rounded-xl transition text-center bg-sky-500 text-white shadow-sm active:scale-95 truncate" data-tab="torsopierna">
+        Torso/Pierna
+      </button>
+      <button class="tab-btn flex-1 py-2 px-1.5 text-[11px] font-semibold rounded-xl transition text-center text-slate-500 dark:text-slate-400 hover:text-slate-800 active:scale-95 truncate" data-tab="fullbody">
         Full Body
       </button>
-      <button class="tab-btn flex-1 py-2 text-xs font-semibold rounded-xl transition text-center text-slate-500 dark:text-slate-400 hover:text-slate-800 active:scale-95" data-tab="magnum">
-        Kratos Clásica
+      <button class="tab-btn flex-1 py-2 px-1.5 text-[11px] font-semibold rounded-xl transition text-center text-slate-500 dark:text-slate-400 hover:text-slate-800 active:scale-95 truncate" data-tab="magnum">
+        Clásica
       </button>
-      <button class="tab-btn flex-1 py-2 text-xs font-semibold rounded-xl transition text-center text-slate-500 dark:text-slate-400 hover:text-slate-800 active:scale-95" data-tab="comidas">
+      <button class="tab-btn flex-1 py-2 px-1.5 text-[11px] font-semibold rounded-xl transition text-center text-slate-500 dark:text-slate-400 hover:text-slate-800 active:scale-95 truncate" data-tab="comidas">
         🥗 Comidas
       </button>
     </div>
 
-    <!-- DAY SELECTOR (Only shown for workout tabs) -->
+    <!-- DAY SELECTOR (Dynamically populated for active routine) -->
     <div id="day-selector-container" class="mb-4">
-      <div class="flex gap-2 overflow-x-auto scrollbar-none py-1">
-        <button class="day-btn flex-1 min-w-[100px] py-2.5 px-3 rounded-2xl border-2 border-sky-500 bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 transition active:scale-95 text-center shadow-xs" data-day="1">
-          <div class="font-extrabold text-sm">Día 1</div>
-          <div class="text-[10px] opacity-80 truncate" id="day-sub-1">Lunes</div>
-        </button>
-        <button class="day-btn flex-1 min-w-[100px] py-2.5 px-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 transition active:scale-95 text-center shadow-xs" data-day="2">
-          <div class="font-extrabold text-sm text-slate-800 dark:text-white">Día 2</div>
-          <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate" id="day-sub-2">Miércoles</div>
-        </button>
-        <button class="day-btn flex-1 min-w-[100px] py-2.5 px-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 transition active:scale-95 text-center shadow-xs" data-day="3">
-          <div class="font-extrabold text-sm text-slate-800 dark:text-white">Día 3</div>
-          <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate" id="day-sub-3">Viernes</div>
-        </button>
-      </div>
+      <div id="day-buttons-row" class="flex gap-1.5 overflow-x-auto scrollbar-none py-1"></div>
 
       <!-- PROGRESS SUMMARY BAR -->
       <div class="mt-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs shadow-sm">
         <div class="flex items-center gap-2">
           <span class="text-slate-500 dark:text-slate-400 font-medium">Progreso del día:</span>
-          <span id="day-progress-text" class="font-black text-emerald-600 dark:text-emerald-400">0/18 series listas</span>
+          <span id="day-progress-text" class="font-black text-emerald-600 dark:text-emerald-400">0/17 series listas</span>
         </div>
         <div class="flex items-center gap-2.5">
           <div class="w-24 bg-slate-200 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
@@ -126,6 +132,21 @@
         <i data-lucide="plus-circle" class="w-4 h-4"></i>
         <span>Agregar nuevo ejercicio a este día</span>
       </button>
+
+      <!-- PROGRESSION RULES & WEEKEND CARD (Shown for Torso/Pierna 4D) -->
+      <details id="progression-rules-card" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs text-xs">
+        <summary class="font-extrabold text-slate-800 dark:text-white cursor-pointer flex items-center justify-between">
+          <span>📋 Reglas Doble Progresión, RIR 1–2 y Fin de Semana</span>
+          <span class="text-[10px] font-bold text-sky-600 dark:text-sky-400">Ver guía</span>
+        </summary>
+        <div class="mt-3 space-y-2 text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p><strong>• Doble progresión:</strong> Anotá tu peso y reps. Cuando completes el tope del rango en todas las series con buena técnica (ej. 3×10 en 6–10), la semana siguiente subí el salto mínimo de peso y volvé al mínimo del rango.</p>
+          <p><strong>• RIR 1–2 y Semana 1:</strong> Semana 1 de reinicio arrancá al 70–80 % para readaptar; desde la semana 2 elegí cargas que te dejen a 1–2 reps del fallo técnico.</p>
+          <p><strong>• Pesos a confirmar:</strong> Verificar si Prensa 45° (50 kg), Hack (40 kg) y Press plano (30 kg) son por lado o totales y ajustar según RIR 1–2.</p>
+          <p><strong>• Cuidado tobillos / Cardio:</strong> Sin saltos ni impacto. Sábado opcional: 15–20 min bici fija suave o HIIT (8–10×30s fuerte / 60s suave) o caminata. Domingo descanso total.</p>
+          <p><strong>• Volumen corregido (69 series/sem):</strong> Lun Torso A (17) • Mar Pierna A (17) • Jue Torso B (19) • Vie Pierna B (16 — empezando por isquios/Hack).</p>
+        </div>
+      </details>
     </div>
 
     <!-- TIMER VIEW (DEDICATED FULL SCREEN WITH EXPLICIT BACK BUTTON) -->
@@ -185,55 +206,111 @@
       </button>
     </div>
 
-    <!-- MEALS VIEW -->
-    <div id="meals-view" class="hidden space-y-3">
+    <!-- MEALS, SHOPPING LIST & WEIGHT TRACKING VIEW -->
+    <div id="meals-view" class="hidden space-y-4">
       <!-- TARGET MACROS SUMMARY BANNER -->
       <div class="bg-gradient-to-r from-sky-500 to-emerald-500 rounded-3xl p-4 text-white shadow-md">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider opacity-90">🎯 Tu Objetivo Diario (Estético • Recomposición)</span>
-          <span class="text-xs font-black bg-white/20 px-2.5 py-0.5 rounded-full">180 cm • 99 kg</span>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider opacity-90">🎯 Plan Sin Leche, Cerdo ni Alcohol</span>
+          <span id="meals-banner-weight" class="text-xs font-black bg-white/20 px-2.5 py-0.5 rounded-full">1,80 m • 97,3 kg</span>
         </div>
         <div class="grid grid-cols-4 gap-2 text-center bg-black/15 rounded-2xl p-2.5">
           <div>
-            <div class="text-sm font-black">2.150</div>
-            <div class="text-[10px] font-semibold opacity-85">kcal/día</div>
+            <div class="text-sm font-black">2.026</div>
+            <div class="text-[10px] font-semibold opacity-85">kcal prom.</div>
           </div>
           <div>
-            <div class="text-sm font-black">170 g</div>
+            <div class="text-sm font-black">179 g</div>
             <div class="text-[10px] font-semibold opacity-85">Proteína</div>
           </div>
           <div>
-            <div class="text-sm font-black">195 g</div>
+            <div class="text-sm font-black">181 g</div>
             <div class="text-[10px] font-semibold opacity-85">Carbos</div>
           </div>
           <div>
-            <div class="text-sm font-black">72 g</div>
+            <div class="text-sm font-black">65 g</div>
             <div class="text-[10px] font-semibold opacity-85">Grasas</div>
           </div>
         </div>
         <p class="text-[11px] mt-2 opacity-90 font-medium leading-snug">
-          ⚡ <strong>Estrategia:</strong> 75% de la comida concentrada entre la mañana y el mediodía (donde tenés hambre) y cenas livianas de fácil digestión.
+          ⚡ <strong>4 comidas diarias (sin ayuno):</strong> 08:00 Desayuno • 13:00 Vianda doble tupper • 17:30 Post-entreno • 21:00 Cena familiar adaptada • 2,5–3 L agua/día.
         </p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
-        <div class="flex items-center justify-between mb-4">
+      <!-- DAILY PLAN CARD -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
           <h2 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-2">
             <i data-lucide="utensils" class="w-4 h-4 text-emerald-500"></i>
-            Plan Semanal Optimizado
+            Plan Semanal
           </h2>
-          <select id="meal-day-select" class="bg-slate-100 dark:bg-slate-800 text-xs font-semibold border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-slate-700 dark:text-slate-200 outline-none">
-            <option value="Lunes (Full-Body - Da 1)">Lunes (Full-Body Día 1)</option>
-            <option value="Martes (Descanso)">Martes (Descanso)</option>
-            <option value="Mircoles (Full-Body - Da 2)">Miércoles (Full-Body Día 2)</option>
-            <option value="Jueves (Descanso)">Jueves (Descanso)</option>
-            <option value="Viernes (Full-Body - Da 3)">Viernes (Full-Body Día 3)</option>
-            <option value="Sbado (Prep.)">Sábado (Prep.)</option>
-            <option value="Domingo (Familiar)">Domingo (Familiar)</option>
-          </select>
+          <select id="meal-day-select" class="bg-slate-100 dark:bg-slate-800 text-xs font-semibold border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-slate-700 dark:text-slate-200 outline-none"></select>
         </div>
 
+        <div id="meal-day-macros" class="bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/20 rounded-2xl px-3.5 py-2 text-[11px] font-bold text-sky-800 dark:text-sky-400 flex items-center justify-between"></div>
+
         <div id="meals-container" class="space-y-3"></div>
+
+        <!-- QUICK PORTION & SWAP GUIDE -->
+        <details class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 text-xs">
+          <summary class="font-bold text-slate-700 dark:text-slate-200 cursor-pointer flex items-center justify-between">
+            <span>💡 Guía rápida, reemplazos y comodín</span>
+            <span class="text-[10px] text-sky-600 dark:text-sky-400">Abrir</span>
+          </summary>
+          <div class="mt-2.5 space-y-1.5 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p><strong>• Carnes (en cocido):</strong> 180–200 g en almuerzo y cena (~1,84 g/kg proteína sin necesitar whey).</p>
+            <p><strong>• Carbos limpios (en cocido):</strong> 180–200 g en almuerzo días de gym y 150 g en cenas o finde. Separar papa/arroz antes del puré o salsa.</p>
+            <p><strong>• Grasas medidas:</strong> 10 g aceite de oliva por comida principal (5 g si trae salsa/pesto/guiso) o 15 g nueces.</p>
+            <p><strong>• Reemplazos en merienda (sin leche ni ricota):</strong> 80 g Port Salut Light magro (tipo Tregar), 90 g cuartirolo light, 1 lata atún al natural, 80 g pollo cocido o yogur proteico sin lactosa. Para Whey, preferir <em>isolate</em>.</p>
+            <p><strong>• Verduras base y comodín:</strong> 200+ g repollo con limón o zanahoria por comida. Comodín: 1 lata atún + 2 huevos duros + 1 taza arroz/lentejas + repollo.</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- CORRECTED INTERACTIVE SHOPPING LIST CARD -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-2">
+              <i data-lucide="shopping-cart" class="w-4 h-4 text-sky-500"></i>
+              Lista de Compras (Corregida)
+            </h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Ajustada al menú real de 7 días (solo tu porción)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="shopping-progress-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 dark:bg-sky-500/10 dark:text-sky-400">0/19</span>
+            <button id="btn-reset-shopping" class="p-1.5 text-slate-400 hover:text-rose-500 transition active:scale-95" title="Desmarcar toda la lista">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div id="shopping-list-container" class="space-y-2"></div>
+      </div>
+
+      <!-- CORRECTED PROGRESS TRACKING CARD -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-2">
+            <i data-lucide="trending-down" class="w-4 h-4 text-emerald-500"></i>
+            Seguimiento Peso y Cintura
+          </h2>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">Próx: 09/01/2027</span>
+        </div>
+
+        <div id="tracking-summary-grid" class="grid grid-cols-4 gap-2 text-center bg-slate-50 dark:bg-slate-950 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800"></div>
+
+        <div id="tracking-history-list" class="space-y-2"></div>
+
+        <!-- ADD NEW WEIGHT CHECK -->
+        <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-2">
+          <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Registrar nuevo control (en ayunas):</div>
+          <div class="grid grid-cols-3 gap-2">
+            <input type="number" step="0.1" id="track-input-weight" placeholder="Peso (kg)" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-sky-500">
+            <input type="number" step="0.5" id="track-input-waist" placeholder="Cintura cm" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-sky-500">
+            <button id="btn-add-track" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-xl py-2 px-3 transition active:scale-95">Guardar</button>
+          </div>
+          <input type="text" id="track-input-note" placeholder="Nota opcional (ej: control quincenal)" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-sky-500">
+        </div>
       </div>
     </div>
 
@@ -439,6 +516,8 @@
             <option value="ISQUIOS">ISQUIOS</option>
             <option value="GEMELOS">GEMELOS</option>
             <option value="ABDOMINALES">ABDOMINALES</option>
+            <option value="CARDIO">CARDIO</option>
+            <option value="MOVILIDAD">MOVILIDAD</option>
           </select>
         </div>
         <div class="grid grid-cols-3 gap-2">
@@ -467,6 +546,433 @@
   <script>
     // Initial data from the user's Excel file with local images & technique tips
     const INITIAL_DATA = {
+      torsopierna: {
+        name: "Torso / Pierna 4D",
+        days: {
+          "1": {
+            label: "Lun",
+            subtitle: "Torso A (17 ser.)",
+            exercises: [
+              {
+                id: "tp_1_1",
+                group: "PECHO",
+                name: "Press inclinado c/mancuernas (o máquina)",
+                series: 3,
+                reps: "6-10",
+                weight: 0,
+                restSeconds: 150,
+                restLabel: "2-3 min",
+                notes: "Carga inicial (RIR 1-2) • S1 al 70-80%",
+                completedSets: [false, false, false],
+                image: "images/exercises/press_inclinado.jpg",
+                tips: "Banco inclinado 30-45°. Retrae escápulas y apoya bien los pies. Baja las mancuernas con control 2-3 s apuntando al pectoral superior y empuja sin bloquear los codos."
+              },
+              {
+                id: "tp_1_2",
+                group: "ESPALDA",
+                name: "Jalón al pecho en polea (neutro o prono)",
+                series: 3,
+                reps: "8-10",
+                weight: 50,
+                restSeconds: 120,
+                restLabel: "2 min",
+                notes: "Ref. habitual • Espalda ancha sin impulso",
+                completedSets: [false, false, false],
+                image: "images/exercises/dorsalera_polea.jpg",
+                tips: "Pecho alto y hombros abajo. Tira llevando los codos hacia las costillas hasta el pecho alto sin balancear el torso."
+              },
+              {
+                id: "tp_1_3",
+                group: "ESPALDA",
+                name: "Remo con apoyo en pecho (o máquina)",
+                series: 3,
+                reps: "8-12",
+                weight: 45,
+                restSeconds: 120,
+                restLabel: "2 min",
+                notes: "Ref. polea • Pausa de 1 s atrás",
+                completedSets: [false, false, false],
+                image: "images/exercises/remo_polea_baja.jpg",
+                tips: "Apoya firme el pecho o mantén la espalda neutra. Lleva los codos hacia atrás juntando escápulas y sostén 1 segundo antes de volver."
+              },
+              {
+                id: "tp_1_4",
+                group: "HOMBROS",
+                name: "Vuelos laterales (mancuerna o polea)",
+                series: 3,
+                reps: "12-15",
+                weight: 10,
+                restSeconds: 75,
+                restLabel: "60-90s",
+                notes: "Ref. habitual • Bajada controlada de 2 s",
+                completedSets: [false, false, false],
+                image: "images/exercises/vuelos_laterales.jpg",
+                tips: "Codos apenas flexionados. Sube guiando con los codos hasta la altura de los hombros sin encoger el trapecio y baja lento en 2 segundos."
+              },
+              {
+                id: "tp_1_5",
+                group: "TRÍCEPS",
+                name: "Extensión tríceps sobre cabeza (cuerda)",
+                series: 3,
+                reps: "10-15",
+                weight: 0,
+                restSeconds: 75,
+                restLabel: "60-90s",
+                notes: "Carga inicial (RIR 1-2) • Estiramiento cabeza larga",
+                completedSets: [false, false, false],
+                image: "images/exercises/extension_sobre_cabeza.jpg",
+                tips: "Codos apuntando arriba/adelante y fijos. Deja estirar por detrás de la cabeza y extiende completo arriba sin abrir demasiado los codos."
+              },
+              {
+                id: "tp_1_6",
+                group: "BÍCEPS",
+                name: "Curl martillo c/mancuernas (o inclinado)",
+                series: 2,
+                reps: "10-12",
+                weight: 7.5,
+                restSeconds: 75,
+                restLabel: "60-90s",
+                notes: "Ref. habitual • Sin balancear torso",
+                completedSets: [false, false],
+                image: "images/exercises/martillo.jpg",
+                tips: "Agarre neutro (palmas enfrentadas). Codos pegados a los costados, sube con control y evita impulsarte con la espalda."
+              }
+            ]
+          },
+          "2": {
+            label: "Mar",
+            subtitle: "Pierna A (17 ser.)",
+            exercises: [
+              {
+                id: "tp_2_1",
+                group: "PIERNAS",
+                name: "Prensa 45°",
+                series: 3,
+                reps: "8-10",
+                weight: 50,
+                restSeconds: 150,
+                restLabel: "2-3 min",
+                notes: "Verificar: 50 kg por lado vs. total • Cómodo tobillo",
+                completedSets: [false, false, false],
+                image: "images/exercises/prensa_45.jpg",
+                tips: "Pies medios/altos al ancho de hombros. Baja controlado en 2-3 s sin despegar el sacro del respaldo y empuja sin trabar rodillas ni forzar tobillos."
+              },
+              {
+                id: "tp_2_2",
+                group: "ISQUIOS",
+                name: "Camilla de isquios",
+                series: 3,
+                reps: "10-12",
+                weight: 30,
+                restSeconds: 90,
+                restLabel: "90s",
+                notes: "Ref. habitual • Excéntrica lenta 2-3 s",
+                completedSets: [false, false, false],
+                image: "images/exercises/camilla_isquios.jpg",
+                tips: "Rodillo justo encima de los talones. Lleva los talones hacia glúteos apretando fuerte y baja resistiendo 2-3 segundos."
+              },
+              {
+                id: "tp_2_3",
+                group: "PIERNAS",
+                name: "Sillón de cuádriceps",
+                series: 3,
+                reps: "10-15",
+                weight: 70,
+                restSeconds: 90,
+                restLabel: "90s",
+                notes: "Ref. habitual • Pausa breve arriba",
+                completedSets: [false, false, false],
+                image: "images/exercises/sillon_cuadriceps.jpg",
+                tips: "Alinea rodillas con el eje de la máquina. Sube fluido, haz pausa breve arriba contrayendo el cuádriceps y baja controlado."
+              },
+              {
+                id: "tp_2_4",
+                group: "PIERNAS",
+                name: "Sentadilla Hack",
+                series: 2,
+                reps: "8-12",
+                weight: 40,
+                restSeconds: 120,
+                restLabel: "2 min",
+                notes: "Verificar si 40 kg es por lado o total • RIR 1-2",
+                completedSets: [false, false],
+                image: "images/exercises/hack.jpg",
+                tips: "Espalda pegada al respaldo y pies cómodos para proteger tobillos (sin rebote abajo). Empuja con toda la planta manteniendo control."
+              },
+              {
+                id: "tp_2_5",
+                group: "GEMELOS",
+                name: "Gemelos parado o sentado",
+                series: 3,
+                reps: "12-15",
+                weight: 50,
+                restSeconds: 60,
+                restLabel: "60s",
+                notes: "Pausa 1-2 s abajo, sin rebote (cuidado tobillos)",
+                completedSets: [false, false, false],
+                image: "images/exercises/gemelos_parado.jpg",
+                tips: "Rango cómodo para tus tobillos: pausa controlada de 1-2 s abajo para eliminar el rebote del tendón y sube firme arriba."
+              },
+              {
+                id: "tp_2_6",
+                group: "ABDOMINALES",
+                name: "Crunch en polea alta con soga",
+                series: 3,
+                reps: "10-15",
+                weight: 0,
+                restSeconds: 60,
+                restLabel: "60s",
+                notes: "Carga inicial (RIR 1-2) • Core progresivo",
+                completedSets: [false, false, false],
+                image: "images/exercises/crunch_polea.jpg",
+                tips: "De rodillas con la soga fija cerca de la cabeza. Flexiona la columna enrollando el abdomen hacia el pubis, sin tirar solo con cadera o brazos."
+              }
+            ]
+          },
+          "3": {
+            label: "Mié",
+            subtitle: "Bici Z2 + Mov.",
+            exercises: [
+              {
+                id: "tp_3_1",
+                group: "CARDIO",
+                name: "Bicicleta fija Zona 2 (o caminata firme)",
+                series: 1,
+                reps: "30-40 min",
+                weight: 0,
+                restSeconds: 0,
+                restLabel: "Sin impacto",
+                notes: "Ritmo conversacional • Gasto calórico sin fatiga",
+                completedSets: [false],
+                image: "images/exercises/bici_fija.jpg",
+                tips: "Mantén un ritmo donde puedas hablar en frases cortas sin agitarte. Cero impacto en tobillos y ayuda a la recuperación entre Torso y Pierna."
+              },
+              {
+                id: "tp_3_2",
+                group: "MOVILIDAD",
+                name: "Movilidad suave de tobillo y cadera",
+                series: 1,
+                reps: "5-10 min",
+                weight: 0,
+                restSeconds: 0,
+                restLabel: "Suave",
+                notes: "Post-bici • Sáb opc.: 15-20 min bici o HIIT s/impacto",
+                completedSets: [false],
+                image: "images/exercises/movilidad_plancha.jpg",
+                tips: "Círculos lentos de tobillo sin dolor, dorsiflexión suave sin rebotes y apertura de cadera en el suelo para mejorar comodidad en Prensa y Hack."
+              },
+              {
+                id: "tp_3_3",
+                group: "ABDOMINALES",
+                name: "Plancha lateral (opcional)",
+                series: 2,
+                reps: "30-45 s/lado",
+                weight: 0,
+                restSeconds: 45,
+                restLabel: "45s",
+                notes: "Por lado • Opcional post-bici",
+                completedSets: [false, false],
+                image: "images/exercises/movilidad_plancha.jpg",
+                tips: "Codo justo debajo del hombro, cuerpo alineado de cabeza a talones sin que caiga la cadera. Trabaja ambos lados por igual."
+              }
+            ]
+          },
+          "4": {
+            label: "Jue",
+            subtitle: "Torso B (19 ser.)",
+            exercises: [
+              {
+                id: "tp_4_1",
+                group: "PECHO",
+                name: "Press plano máquina Hammer (o barra)",
+                series: 3,
+                reps: "8-10",
+                weight: 40,
+                restSeconds: 150,
+                restLabel: "2-3 min",
+                notes: "40 kg Hammer / 30 kg barra (verificar total)",
+                completedSets: [false, false, false],
+                image: "images/exercises/press_hammer.jpg",
+                tips: "Asiento regulado a altura media del pectoral. Escápulas firmes contra el respaldo y empuje controlado focalizando el pecho."
+              },
+              {
+                id: "tp_4_2",
+                group: "ESPALDA",
+                name: "Jalón polea agarre cerrado / neutro",
+                series: 3,
+                reps: "10-12",
+                weight: 45,
+                restSeconds: 120,
+                restLabel: "2 min",
+                notes: "Ref. habitual • Tirón vertical cerrado",
+                completedSets: [false, false, false],
+                image: "images/exercises/tirones_cerrado.jpg",
+                tips: "Con agarre triángulo/neutro, inclina apenas el torso y tira hacia la parte alta del pecho apretando dorsales y redondos."
+              },
+              {
+                id: "tp_4_3",
+                group: "PECHO",
+                name: "Peck deck",
+                series: 2,
+                reps: "12-15",
+                weight: 40,
+                restSeconds: 75,
+                restLabel: "60-90s",
+                notes: "Ref. habitual • Estiramiento controlado",
+                completedSets: [false, false],
+                image: "images/exercises/peck_deck.jpg",
+                tips: "Brazos paralelos al piso, codos apenas flexionados. Junta al centro contrayendo 1 segundo el pectoral sin adelantar los hombros."
+              },
+              {
+                id: "tp_4_4",
+                group: "HOMBROS",
+                name: "Vuelos laterales (mancuerna o polea)",
+                series: 3,
+                reps: "12-15",
+                weight: 10,
+                restSeconds: 60,
+                restLabel: "60s",
+                notes: "2° estímulo semanal deltoide lateral",
+                completedSets: [false, false, false],
+                image: "images/exercises/vuelos_laterales.jpg",
+                tips: "Movimiento estricto y controlado, sube hasta la línea del hombro y frena suavemente el descenso."
+              },
+              {
+                id: "tp_4_5",
+                group: "HOMBROS",
+                name: "Face pull en polea",
+                series: 3,
+                reps: "12-15",
+                weight: 0,
+                restSeconds: 60,
+                restLabel: "60s",
+                notes: "Carga moderada • Postura y hombro posterior",
+                completedSets: [false, false, false],
+                image: "images/exercises/face_pull.jpg",
+                tips: "Polea a la altura del rostro con soga. Tira abriendo los codos altos hacia atrás y lleva las manos a los costados de las orejas rotando externamente."
+              },
+              {
+                id: "tp_4_6",
+                group: "BÍCEPS",
+                name: "Curl bíceps con barra o banco Scott",
+                series: 3,
+                reps: "10-12",
+                weight: 20,
+                restSeconds: 75,
+                restLabel: "60-90s",
+                notes: "20 kg barra / 5 kg Scott • Técnica limpia",
+                completedSets: [false, false, false],
+                image: "images/exercises/curl_barra.jpg",
+                tips: "Codos fijos sin adelantar demasiado los hombros. Sube apretando el bíceps y baja controlado en 2 segundos."
+              },
+              {
+                id: "tp_4_7",
+                group: "TRÍCEPS",
+                name: "Extensión de tríceps en polea (barra/soga)",
+                series: 2,
+                reps: "10-12",
+                weight: 40,
+                restSeconds: 75,
+                restLabel: "60-90s",
+                notes: "Ref. habitual • Empuje hacia abajo",
+                completedSets: [false, false],
+                image: "images/exercises/extension_polea.jpg",
+                tips: "Codos pegados a las costillas sin despegarlos. Extiende completo hacia abajo apretando el tríceps 1 segundo."
+              }
+            ]
+          },
+          "5": {
+            label: "Vie",
+            subtitle: "Pierna B (16 ser.)",
+            exercises: [
+              {
+                id: "tp_5_1",
+                group: "ISQUIOS",
+                name: "Camilla de isquios (inicio Pierna B)",
+                series: 3,
+                reps: "10-12",
+                weight: 30,
+                restSeconds: 90,
+                restLabel: "90s",
+                notes: "Corregido Pierna B: empezar fresco en isquios",
+                completedSets: [false, false, false],
+                image: "images/exercises/camilla_isquios.jpg",
+                tips: "En Pierna B arrancamos por isquios con energía máxima. Pelvis firme en la camilla y bajada lenta de 2-3 segundos."
+              },
+              {
+                id: "tp_5_2",
+                group: "PIERNAS",
+                name: "Sentadilla Hack (pies altos — glúteo)",
+                series: 2,
+                reps: "8-12",
+                weight: 40,
+                restSeconds: 120,
+                restLabel: "2 min",
+                notes: "Pies altos en plataforma (glúteo/posterior)",
+                completedSets: [false, false],
+                image: "images/exercises/hack.jpg",
+                tips: "Coloca los pies más arriba en la plataforma para enfatizar glúteo e isquios reduciendo aún más la flexión del tobillo."
+              },
+              {
+                id: "tp_5_3",
+                group: "PIERNAS",
+                name: "Prensa 45°",
+                series: 3,
+                reps: "8-10",
+                weight: 50,
+                restSeconds: 150,
+                restLabel: "2-3 min",
+                notes: "Pies medios/altos, bajada 2-3 s, cómodo tobillo",
+                completedSets: [false, false, false],
+                image: "images/exercises/prensa_45.jpg",
+                tips: "Bajada controlada de 2-3 s sin despegar zona lumbar. Empuja firme con talón y planta media."
+              },
+              {
+                id: "tp_5_4",
+                group: "PIERNAS",
+                name: "Sillón de cuádriceps",
+                series: 2,
+                reps: "10-15",
+                weight: 70,
+                restSeconds: 90,
+                restLabel: "90s",
+                notes: "2 ser. en Pierna B (= 11 ser/sem cuádriceps)",
+                completedSets: [false, false],
+                image: "images/exercises/sillon_cuadriceps.jpg",
+                tips: "Pausa 1 segundo arriba apretando el cuádriceps para compensar las 2 series con máxima intensidad."
+              },
+              {
+                id: "tp_5_5",
+                group: "GEMELOS",
+                name: "Gemelos parado o sentado",
+                series: 3,
+                reps: "12-15",
+                weight: 50,
+                restSeconds: 60,
+                restLabel: "60s",
+                notes: "Pausa 1-2 s abajo, sin rebote",
+                completedSets: [false, false, false],
+                image: "images/exercises/gemelos_parado.jpg",
+                tips: "Cero rebotes: pausa controlada abajo y subida limpia sobre la punta de los pies."
+              },
+              {
+                id: "tp_5_6",
+                group: "ABDOMINALES",
+                name: "Crunch en polea alta con soga",
+                series: 3,
+                reps: "10-15",
+                weight: 0,
+                restSeconds: 60,
+                restLabel: "60s",
+                notes: "Core progresivo • Completa 69 series semanales",
+                completedSets: [false, false, false],
+                image: "images/exercises/crunch_polea.jpg",
+                tips: "Contrae el abdomen enrollando la caja torácica hacia la pelvis sin jalar con la espalda baja."
+              }
+            ]
+          }
+        }
+      },
       fullbody: {
         name: "Rutina FULL-Body",
         days: {
@@ -741,58 +1247,92 @@
         }
       },
       comidas: {
-        "Lunes (Full-Body - Da 1)": {
-          desayuno: "3 Huevos revueltos + 1 pan pita casero tostado + 1 fruta (banana o manzana). A media mañana: 1 yogur proteico.",
-          almuerzo: "⚡ COMIDA FUERTE: 220g Bife de carne magra (carne de milas) + 1 taza grande de arroz cocido + verduras tipo poke (~680 kcal • 55g Prot).",
-          merienda: "1 Pan pita tostado con queso magro (2 fetas) + 2 huevos (a la plancha, revueltos o duros) (~410 kcal • 29g Prot).",
-          cena: "🌙 CENA LIVIANA: Tortilla de acelga al horno + 1 lata de atún al natural (o trozo de pollo/carne) + ensalada fresca."
+        "Lunes (Torso A)": {
+          macros: "2.010 kcal • 181g P • 169g C • 69g G",
+          desayuno: "Café o mate + 3 huevos revueltos + 2 tostadas integrales (60 g) + 1 naranja.",
+          almuerzo: "⚡ VIANDA: Macro Bowl de pollo y papa — 200 g pollo cocido + 200 g papa entera hervida + 200 g repollo con limón + 10 g aceite de oliva.",
+          merienda: "🧀 POST-ENTRENO (17:30): 80 g Port Salut Light magro (tipo Tregar) + 1 banana + café o mate.",
+          cena: "🌙 CENA (21:00): 200 g carne magra cocida + 200 g papa/batata cocida + 200 g ensalada + 10 g aceite de oliva."
         },
-        "Martes (Descanso)": {
-          desayuno: "3 Huevos revueltos + 1 pan pita casero tostado + 1 fruta. A media mañana: 1 yogur proteico.",
-          almuerzo: "⚡ COMIDA FUERTE: 220g Pollo asado (sin piel) + papas/batatas al horno (150-200g) + cebollas asadas y ensalada.",
-          merienda: "1 Pan pita tostado con queso magro (2 fetas) + 2 huevos (a la plancha, revueltos o duros).",
-          cena: "🌙 CENA LIVIANA: Tortilla de acelga al horno + pollo o atún + ensalada fresca."
+        "Martes (Pierna A)": {
+          macros: "2.107 kcal • 173g P • 210g C • 62g G",
+          desayuno: "Café o mate + 3 huevos revueltos + 2 tostadas integrales (60 g) + 1 naranja.",
+          almuerzo: "⚡ VIANDA: Macro Bowl de carne y arroz — 200 g carne magra cocida (bife/estofado) + 180 g arroz cocido + 200 g zanahoria/repollo + 10 g aceite de oliva.",
+          merienda: "🧀 POST-ENTRENO (17:30): 80 g Port Salut Light magro (tipo Tregar) + 1 banana + café o mate.",
+          cena: "🌙 CENA (21:00): 180 g pollo o 200 g merluza cocida + 150 g arroz cocido + 200 g verduras/ensalada + 10 g aceite de oliva."
         },
-        "Mircoles (Full-Body - Da 2)": {
-          desayuno: "3 Huevos revueltos + 1 pan pita casero tostado + 1 banana (energía pre-entreno). A media mañana: 1 yogur proteico.",
-          almuerzo: "⚡ COMIDA FUERTE: 220g Pollo asado (sin piel) + buena porción de papa/batata al horno o arroz + cebollas y ensalada.",
-          merienda: "1 Pan pita tostado con queso magro (2 fetas) + 2 huevos.",
-          cena: "🌙 CENA LIVIANA: Kafta (160-180g) + ensalada fresca liviana."
+        "Miércoles (Bici / Descanso)": {
+          macros: "2.008 kcal • 165g P • 184g C • 68g G",
+          desayuno: "Café o mate + 3 huevos revueltos + 40 g avena (pancake o porridge) + 1 manzana.",
+          almuerzo: "⚡ VIANDA: Ensalada/bowl proteico — 1 lata atún al natural + 2 huevos duros + 120-180 g arroz cocido (o 150 g lentejas; menos en día sin pesas) + 200-250 g repollo/tomate + 10 g oliva.",
+          merienda: "🧀 MERIENDA (17:30): 80 g Port Salut Light magro (tipo Tregar) + 1 banana + café o mate.",
+          cena: "🌙 CENA (21:00): 200 g pollo cocido + 200 g papa cocida + 200 g ensalada + 10 g aceite de oliva."
         },
-        "Jueves (Descanso)": {
-          desayuno: "3 Huevos revueltos + 1 pan pita casero tostado + 1 fruta. A media mañana: 1 yogur proteico.",
-          almuerzo: "⚡ COMIDA FUERTE: Pastel de papa magro (220g carne picada especial + huevo duro + puré de papa/calabaza sin manteca) + ensalada.",
-          merienda: "1 Pan pita tostado con queso magro (2 fetas) + 2 huevos.",
-          cena: "🌙 CENA LIVIANA: Kafta (160-180g) + ensalada fresca."
+        "Jueves (Torso B)": {
+          macros: "2.045 kcal • 175g P • 190g C • 66g G",
+          desayuno: "Café o mate + 3 huevos revueltos + 2 tostadas integrales (60 g) + 1 manzana.",
+          almuerzo: "⚡ VIANDA: Macro Bowl de fideos/tarta — 180 g pollo o carne cocida + 180 g fideos cocidos + 200 g zanahoria y repollo + 10 g aceite de oliva.",
+          merienda: "🧀 POST-ENTRENO (17:30): 80 g Port Salut Light magro (tipo Tregar) + 1 banana + café o mate.",
+          cena: "🌙 CENA (21:00): 200 g carne magra (guiso/estofado o relleno fatay) + 150 g papa/calabaza cocida + 200 g ensalada + 5 g aceite de oliva."
         },
-        "Viernes (Full-Body - Da 3)": {
-          desayuno: "3 Huevos revueltos + 1 pan pita casero tostado + 1 banana. A media mañana: 1 yogur proteico.",
-          almuerzo: "⚡ COMIDA FUERTE: Pastel de papa magro con carne especial y huevo duro (combustible ideal post-entreno).",
-          merienda: "1 Pan pita tostado con queso magro (2 fetas) + 2 huevos.",
-          cena: "🍕 CENA SOCIAL: Pizza al molde casera (Masa finita, 3 porciones con muzzarella magra y tomate)."
+        "Viernes (Pierna B)": {
+          macros: "2.050 kcal • 189g P • 185g C • 61g G",
+          desayuno: "Café o mate + 3 huevos revueltos + 2 tostadas integrales (60 g) + 1 naranja.",
+          almuerzo: "⚡ VIANDA: Medallones al plato — 200 g carne o pollo cocido (sin pan) + 200 g papa o batata entera + 200 g repollo con limón + 10 g aceite de oliva.",
+          merienda: "🧀 POST-ENTRENO (17:30): 80 g Port Salut Light magro (tipo Tregar) + 1 banana + café o mate.",
+          cena: "🌙 CENA (21:00): 200 g pollo cocido + 150 g arroz o fideos cocidos + 200 g ensalada + 10 g aceite de oliva."
         },
-        "Sbado (Prep.)": {
-          desayuno: "3 Huevos revueltos + 1 pan pita casero tostado + 1 fruta.",
-          almuerzo: "⚡ COMIDA FUERTE: 2 medallones de carne al plato (220g) con queso magro, 1 huevo a la plancha, lechuga, tomate y papas al horno.",
-          merienda: "1 Pan pita tostado con queso magro (2 fetas) + 2 huevos.",
-          cena: "🌙 CENA LIVIANA: Wok de pollo (180g) y vegetales salteados."
+        "Sábado (HIIT opc. / Descanso)": {
+          macros: "1.996 kcal • 173g P • 170g C • 70g G",
+          desayuno: "Café o mate + panqueque proteico (2 huevos + 30 g avena + 1 banana).",
+          almuerzo: "⚡ MENÚ FAMILIAR ADAPTADO: 200 g carne magra cocida + 150 g arroz cocido + 200 g ensalada base + 10 g aceite de oliva.",
+          merienda: "🧀 MERIENDA (17:30): 80 g Port Salut Light magro (tipo Tregar) + 1 banana + café o mate.",
+          cena: "🌙 CENA (21:00): 200 g pollo o merluza cocida + 150 g papa/batata cocida + 200 g ensalada + 10 g aceite de oliva + 1 huevo duro."
         },
-        "Domingo (Familiar)": {
-          desayuno: "3 Huevos revueltos + 1 pan pita casero tostado + 1 fruta.",
-          almuerzo: "⚡ COMIDA FUERTE: 220g Bife de carne magra (carne de milas) con buena porción de puré de papas/calabaza.",
-          merienda: "1 Pan pita tostado con queso magro (2 fetas) + 2 huevos.",
-          cena: "🌙 CENA LIVIANA: Kafta (160-180g) + ensalada fresca."
+        "Domingo (Descanso total)": {
+          macros: "1.964 kcal • 197g P • 162g C • 59g G",
+          desayuno: "Café o mate + 3 huevos revueltos + 2 tostadas integrales (60 g) + 1 naranja.",
+          almuerzo: "⚡ MENÚ FAMILIAR ADAPTADO: 200 g pollo o carne cocida + 150 g fideos o arroz cocidos (ej. pesto reducido) + 200 g repollo/zanahoria + 5 g aceite de oliva.",
+          merienda: "🧀 MERIENDA (17:30): 80 g Port Salut Light magro (tipo Tregar) + 1 banana + café o mate.",
+          cena: "🌙 CENA (21:00): 200 g pollo cocido (o 1-2 latas atún) + 150 g batata/papa cocida + 200 g ensalada + 5 g aceite de oliva + 1 huevo duro."
         }
-      }
+      },
+      shoppingItems: [
+        { id: "sh_1", cat: "Carnicería", name: "Pechuga / suprema de pollo", qty: "~2 kg en crudo (~1,56 kg cocido)", note: "Ó 1,5 kg pollo + 500 g merluza (Mar y Sáb cena)" },
+        { id: "sh_2", cat: "Carnicería", name: "Filet de merluza (opcional)", qty: "500 g en crudo", note: "Alternativa al pollo Mar y Sáb cena" },
+        { id: "sh_3", cat: "Carnicería", name: "Carne vacuna magra (sin cerdo)", qty: "~1,35–1,4 kg crudo (~1 kg cocido)", note: "Cuadril, nalga, bola de lomo o bife angosto" },
+        { id: "sh_4", cat: "Carnicería", name: "Huevos", qty: "24 unidades (2 docenas exactas)", note: "Lun 3, Mar 3, Mié 5, Jue 3, Vie 3, Sáb 3, Dom 4" },
+        { id: "sh_5", cat: "Fiambrería", name: "Port Salut Light magro (corregido)", qty: "~560–600 g (antes 250 g)", note: "Cubre 7 meriendas × 80 g (ó reemplazar días por atún/pollo)" },
+        { id: "sh_6", cat: "Almacén", name: "Atún al natural (corregido)", qty: "2–3 latas (~120 g escurrido)", note: "Mié almuerzo + Dom cena opc. + 1 comodín" },
+        { id: "sh_7", cat: "Almacén", name: "Pan integral p/ tostadas (corregido)", qty: "300 g (10 rebanadas)", note: "Lun, Mar, Jue, Vie y Dom desayuno (2 tostadas/día)" },
+        { id: "sh_8", cat: "Almacén", name: "Avena arrollada (corregido)", qty: "70 g (antes 100 g)", note: "Mié 40 g + Sáb panqueque 30 g" },
+        { id: "sh_9", cat: "Almacén", name: "Arroz en seco", qty: "~300 g (~810 g cocido)", note: "Mar x2, Mié, Vie, Sáb y Dom opcional" },
+        { id: "sh_10", cat: "Almacén", name: "Fideos en seco", qty: "~130–150 g (~330 g cocido)", note: "Jue alm, Vie/Dom según elección" },
+        { id: "sh_11", cat: "Almacén", name: "Aceite de oliva", qty: "~135–140 ml", note: "10 g por comida principal (5 g si lleva salsa)" },
+        { id: "sh_12", cat: "Almacén", name: "Lentejas (opcional)", qty: "1 paquete chico", note: "Alternativa al arroz del miércoles" },
+        { id: "sh_13", cat: "Verdulería", name: "Papa y/o batata", qty: "~1,4–1,5 kg en crudo", note: "Separar entera antes de puré/salsa" },
+        { id: "sh_14", cat: "Verdulería", name: "Repollo blanco", qty: "1 unidad grande (~1,2–1,5 kg)", note: "Doble tupper aparte para que siga crocante" },
+        { id: "sh_15", cat: "Verdulería", name: "Zanahoria", qty: "~1 kg", note: "Rallada para viandas y cenas" },
+        { id: "sh_16", cat: "Verdulería", name: "Tomate, lechuga o verdura estación", qty: "~500 g", note: "Completa ~200 g de verdura × 14 comidas" },
+        { id: "sh_17", cat: "Verdulería", name: "Limones", qty: "3 a 4 unidades", note: "Aderezo del repollo (llevar en frasquito)" },
+        { id: "sh_18", cat: "Verdulería", name: "Bananas (corregido)", qty: "8 unidades (antes 6)", note: "7 meriendas diarias + 1 panqueque del sábado" },
+        { id: "sh_19", cat: "Verdulería", name: "Manzanas y Naranjas (corregido)", qty: "2 manzanas + 4 naranjas", note: "Manzana Mié/Jue • Naranja Lun/Mar/Vie/Dom" }
+      ],
+      tracking: [
+        { date: "Inicial", weight: 101.3, waist: null, note: "Punto de partida" },
+        { date: "Previo", weight: 98.6, waist: null, note: "Inicio ajuste porciones y volumen económico" },
+        { date: "28/11/2026", weight: 97.8, waist: null, note: "Mayor agilidad diaria y alivio en tobillos" },
+        { date: "27/12/2026", weight: 97.3, waist: 100.0, note: "Post-finales; inicio Torso/Pierna 4D en Kratos" }
+      ]
     };
 
     // State
     const STORAGE_KEY = 'magnum_gym_data_v6';
     const THEME_KEY = 'magnum_gym_theme';
     let appData = null;
-    let currentTab = 'fullbody'; // 'fullbody' | 'magnum' | 'comidas'
-    let currentDay = '1';       // '1' | '2' | '3'
-    let currentView = 'workout'; // 'workout' | 'timer' | 'meals' | 'settings'
+    let currentTab = 'torsopierna'; // 'torsopierna' | 'fullbody' | 'magnum' | 'comidas'
+    let currentDay = '1';           // '1'..'5' depending on routine
+    let currentView = 'workout';    // 'workout' | 'timer' | 'meals' | 'settings'
 
     // Safe Lucide icon initialization (never throws even if script failed to load)
     function safeCreateIcons() {
@@ -832,14 +1372,54 @@
       applyTheme(isDark ? 'light' : 'dark');
     }
 
+    // Ensure missing sections exist while preserving all saved user weights/notes
+    function ensureAppDataStructure() {
+      let modified = false;
+      if (!appData || typeof appData !== 'object') {
+        appData = JSON.parse(JSON.stringify(INITIAL_DATA));
+        return true;
+      }
+      if (!appData.torsopierna) {
+        appData.torsopierna = JSON.parse(JSON.stringify(INITIAL_DATA.torsopierna));
+        modified = true;
+      }
+      if (!appData.fullbody) {
+        appData.fullbody = JSON.parse(JSON.stringify(INITIAL_DATA.fullbody));
+        modified = true;
+      }
+      if (!appData.magnum) {
+        appData.magnum = JSON.parse(JSON.stringify(INITIAL_DATA.magnum));
+        modified = true;
+      }
+      if (!appData.comidas || !appData.comidas["Lunes (Torso A)"]) {
+        appData.comidas = JSON.parse(JSON.stringify(INITIAL_DATA.comidas));
+        modified = true;
+      }
+      if (!appData.shoppingItems) {
+        appData.shoppingItems = JSON.parse(JSON.stringify(INITIAL_DATA.shoppingItems));
+        modified = true;
+      }
+      if (!appData.shoppingChecked || typeof appData.shoppingChecked !== 'object') {
+        appData.shoppingChecked = {};
+        modified = true;
+      }
+      if (!Array.isArray(appData.tracking) || appData.tracking.length === 0) {
+        appData.tracking = JSON.parse(JSON.stringify(INITIAL_DATA.tracking));
+        modified = true;
+      }
+      return modified;
+    }
+
     // Load or initialize state with automatic migration preserving user weights
     function loadData() {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         try {
           appData = JSON.parse(stored);
+          if (ensureAppDataStructure()) saveData();
         } catch (e) {
           appData = JSON.parse(JSON.stringify(INITIAL_DATA));
+          saveData();
         }
       } else {
         const prev = localStorage.getItem('magnum_gym_data_v5') || localStorage.getItem('magnum_gym_data_v4') || localStorage.getItem('magnum_gym_data_v3') || localStorage.getItem('magnum_gym_data_v2') || localStorage.getItem('magnum_gym_data_v1');
@@ -886,7 +1466,9 @@
       'TRÍCEPS': 'bg-cyan-100 text-cyan-800 border-cyan-300 dark:bg-cyan-500/10 dark:text-cyan-400 dark:border-cyan-500/30',
       'ISQUIOS': 'bg-indigo-100 text-indigo-800 border-indigo-300 dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/30',
       'GEMELOS': 'bg-teal-100 text-teal-800 border-teal-300 dark:bg-teal-500/10 dark:text-teal-400 dark:border-teal-500/30',
-      'ABDOMINALES': 'bg-violet-100 text-violet-800 border-violet-300 dark:bg-violet-500/10 dark:text-violet-400 dark:border-violet-500/30'
+      'ABDOMINALES': 'bg-violet-100 text-violet-800 border-violet-300 dark:bg-violet-500/10 dark:text-violet-400 dark:border-violet-500/30',
+      'CARDIO': 'bg-cyan-100 text-cyan-800 border-cyan-300 dark:bg-cyan-500/10 dark:text-cyan-400 dark:border-cyan-500/30',
+      'MOVILIDAD': 'bg-teal-100 text-teal-800 border-teal-300 dark:bg-teal-500/10 dark:text-teal-400 dark:border-teal-500/30'
     };
 
     function getMuscleBadge(group) {
@@ -1048,6 +1630,7 @@
         subtabsBar.classList.remove('hidden');
         daySelector.classList.add('hidden');
         floatBar.classList.add('hidden');
+        updateTabStyles('comidas');
         renderMeals();
       } else if (view === 'timer') {
         subtabsBar.classList.add('hidden');
@@ -1072,10 +1655,9 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // RENDER ROUTINE & EXERCISES WITH IMAGE THUMBNAILS
-    function renderApp() {
+    function updateTabStyles(activeTabName) {
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        const isCurrent = btn.dataset.tab === currentTab;
+        const isCurrent = btn.dataset.tab === activeTabName;
         btn.classList.toggle('bg-sky-500', isCurrent);
         btn.classList.toggle('text-white', isCurrent);
         btn.classList.toggle('font-bold', isCurrent);
@@ -1083,29 +1665,54 @@
         btn.classList.toggle('text-slate-500', !isCurrent);
         btn.classList.toggle('dark:text-slate-400', !isCurrent);
       });
+    }
 
-      document.querySelectorAll('.day-btn').forEach(btn => {
-        const isCurrent = btn.dataset.day === currentDay;
-        btn.classList.toggle('border-2', isCurrent);
-        btn.classList.toggle('border-sky-500', isCurrent);
-        btn.classList.toggle('bg-sky-50', isCurrent);
-        btn.classList.toggle('dark:bg-sky-500/10', isCurrent);
-        btn.classList.toggle('text-sky-600', isCurrent);
-        btn.classList.toggle('dark:text-sky-400', isCurrent);
-        btn.classList.toggle('border-slate-200', !isCurrent);
-        btn.classList.toggle('dark:border-slate-800', !isCurrent);
-        btn.classList.toggle('bg-white', !isCurrent);
-        btn.classList.toggle('dark:bg-slate-900', !isCurrent);
-      });
+    // RENDER ROUTINE, DYNAMIC DAY BUTTONS & EXERCISES
+    function renderApp() {
+      updateTabStyles(currentTab);
 
-      if (currentTab === 'fullbody' || currentTab === 'magnum') {
-        const routineObj = appData[currentTab];
-        document.getElementById('day-sub-1').textContent = routineObj.days['1'].subtitle || 'Día 1';
-        document.getElementById('day-sub-2').textContent = routineObj.days['2'].subtitle || 'Día 2';
-        document.getElementById('day-sub-3').textContent = routineObj.days['3'].subtitle || 'Día 3';
-        renderExercises();
+      const routineObj = appData[currentTab] || appData.torsopierna;
+      const dayKeys = Object.keys(routineObj.days);
+      if (!routineObj.days[currentDay]) {
+        currentDay = dayKeys[0] || '1';
       }
 
+      const dayRow = document.getElementById('day-buttons-row');
+      if (dayRow) {
+        dayRow.innerHTML = dayKeys.map((dKey) => {
+          const d = routineObj.days[dKey];
+          const isCurrent = dKey === currentDay;
+          const label = d.label || `Día ${dKey}`;
+          const sizeClass = dayKeys.length > 3 ? 'day-btn-compact py-2 px-1.5' : 'flex-1 min-w-[100px] py-2.5 px-3';
+          const btnStyle = isCurrent
+            ? 'border-2 border-sky-500 bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400'
+            : 'border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300';
+          const titleColor = isCurrent ? '' : 'text-slate-800 dark:text-white';
+          const subColor = isCurrent ? 'opacity-80' : 'text-slate-500 dark:text-slate-400';
+
+          return `
+            <button class="day-btn ${sizeClass} rounded-2xl ${btnStyle} transition active:scale-95 text-center shadow-xs" data-day="${dKey}">
+              <div class="font-extrabold text-xs ${titleColor}">${label}</div>
+              <div class="text-[10px] ${subColor} truncate">${d.subtitle || ''}</div>
+            </button>
+          `;
+        }).join('');
+
+        dayRow.querySelectorAll('.day-btn').forEach(btn => {
+          btn.onclick = () => {
+            haptic();
+            currentDay = btn.dataset.day;
+            renderApp();
+          };
+        });
+      }
+
+      const rulesCard = document.getElementById('progression-rules-card');
+      if (rulesCard) {
+        rulesCard.classList.toggle('hidden', currentTab !== 'torsopierna');
+      }
+
+      renderExercises();
       safeCreateIcons();
     }
 
@@ -1192,12 +1799,13 @@
             <div class="flex items-center gap-3 min-w-0">
               ${thumbHtml}
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5 mb-1">
+                <div class="flex-wrap-custom items-center mb-1">
                   ${getMuscleBadge(ex.group)}
                   <button class="btn-open-detail text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1" data-ex-id="${ex.id}">
                     <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                     <span>Ver foto</span>
                   </button>
+                  ${ex.restLabel ? `<span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">⏱️ ${ex.restLabel}</span>` : ''}
                 </div>
                 <h3 class="font-extrabold text-slate-900 dark:text-white text-base leading-snug truncate">${ex.name}</h3>
               </div>
@@ -1360,8 +1968,8 @@
             saveData();
             renderExercises();
 
-            if (!wasDone) {
-              startTimer(90);
+            if (!wasDone && ex.restSeconds !== 0) {
+              startTimer(ex.restSeconds || 90);
             }
           }
         };
@@ -1380,18 +1988,32 @@
       });
     }
 
-    // MEALS RENDER
+    // MEALS, SHOPPING LIST & TRACKING RENDER
     function renderMeals() {
       const select = document.getElementById('meal-day-select');
-      const selectedDay = select.value;
+      const dayKeys = Object.keys(appData.comidas);
+      if (select.options.length !== dayKeys.length) {
+        select.innerHTML = dayKeys.map(k => `<option value="${k}">${k}</option>`).join('');
+        // Default to current weekday (0=Dom..6=Sáb)
+        const jsDay = new Date().getDay();
+        const weekdayPrefixes = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+        const matchKey = dayKeys.find(k => k.startsWith(weekdayPrefixes[jsDay]));
+        if (matchKey) select.value = matchKey;
+      }
+
+      const selectedDay = select.value || dayKeys[0];
       const dayMeals = appData.comidas[selectedDay] || {};
+      const macrosEl = document.getElementById('meal-day-macros');
+      if (macrosEl) {
+        macrosEl.innerHTML = `<span>📊 Macros del día:</span><span>${dayMeals.macros || '2.026 kcal prom.'}</span>`;
+      }
+
       const container = document.getElementById('meals-container');
-      
       const mealCards = [
-        { label: "🍳 Desayuno", text: dayMeals.desayuno },
-        { label: "🥩 Almuerzo", text: dayMeals.almuerzo },
-        { label: "🥪 Merienda", text: dayMeals.merienda },
-        { label: "🥗 Cena", text: dayMeals.cena }
+        { label: "🍳 Desayuno (08:00)", text: dayMeals.desayuno },
+        { label: "🥩 Almuerzo / Vianda (13:00)", text: dayMeals.almuerzo },
+        { label: "🧀 Merienda / Post-entreno (17:30)", text: dayMeals.merienda },
+        { label: "🥗 Cena (21:00)", text: dayMeals.cena }
       ];
 
       container.innerHTML = mealCards.map(m => `
@@ -1400,6 +2022,104 @@
           <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed font-medium">${m.text || 'Sin definir'}</div>
         </div>
       `).join('');
+
+      renderShoppingList();
+      renderTracking();
+      safeCreateIcons();
+    }
+
+    function renderShoppingList() {
+      const container = document.getElementById('shopping-list-container');
+      const badge = document.getElementById('shopping-progress-badge');
+      if (!container || !badge) return;
+
+      const items = appData.shoppingItems || INITIAL_DATA.shoppingItems;
+      const checked = appData.shoppingChecked || {};
+      const doneCount = items.filter(it => checked[it.id]).length;
+      badge.textContent = `${doneCount}/${items.length}`;
+
+      container.innerHTML = items.map(it => {
+        const isDone = !!checked[it.id];
+        return `
+          <button class="shop-item-btn w-full text-left flex items-start gap-2.5 p-3 rounded-2xl border ${isDone ? 'bg-emerald-50 border-emerald-300 dark:bg-emerald-500/10 dark:border-emerald-500/30' : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800'} transition active:scale-98" data-shop-id="${it.id}">
+            <div class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 mt-0.5 ${isDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900'}">
+              ${isDone ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+            </div>
+            <div class="min-w-0 flex-1 ${isDone ? 'line-through-muted' : ''}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs text-slate-900 dark:text-white">${it.name}</span>
+                <span class="text-[10px] font-extrabold text-sky-600 dark:text-sky-400 shrink-0">${it.cat}</span>
+              </div>
+              <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">${it.qty}</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${it.note}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.shop-item-btn').forEach(btn => {
+        btn.onclick = () => {
+          haptic();
+          const id = btn.dataset.shopId;
+          appData.shoppingChecked[id] = !appData.shoppingChecked[id];
+          saveData();
+          renderShoppingList();
+          safeCreateIcons();
+        };
+      });
+    }
+
+    function renderTracking() {
+      const summaryEl = document.getElementById('tracking-summary-grid');
+      const listEl = document.getElementById('tracking-history-list');
+      const bannerWeightEl = document.getElementById('meals-banner-weight');
+      if (!summaryEl || !listEl) return;
+
+      const logs = appData.tracking || INITIAL_DATA.tracking;
+      const first = logs[0] || { weight: 101.3 };
+      const latest = logs[logs.length - 1] || first;
+      const totalDiff = latest.weight - first.weight;
+      const totalPct = first.weight ? ((totalDiff / first.weight) * 100) : 0;
+      const bmi = (latest.weight / (1.80 * 1.80));
+
+      if (bannerWeightEl) {
+        bannerWeightEl.textContent = `1,80 m • ${latest.weight.toFixed(1).replace('.', ',')} kg`;
+      }
+
+      summaryEl.innerHTML = `
+        <div>
+          <div class="text-xs font-black text-slate-900 dark:text-white">${latest.weight.toFixed(1)} kg</div>
+          <div class="text-[10px] text-slate-500">Último peso</div>
+        </div>
+        <div>
+          <div class="text-xs font-black text-emerald-600 dark:text-emerald-400">${totalDiff > 0 ? '+' : ''}${totalDiff.toFixed(1)} kg</div>
+          <div class="text-[10px] text-slate-500">${totalPct.toFixed(1)}% total</div>
+        </div>
+        <div>
+          <div class="text-xs font-black text-sky-600 dark:text-sky-400">${latest.waist ? latest.waist.toFixed(1) + ' cm' : '100.0 cm'}</div>
+          <div class="text-[10px] text-slate-500">Cintura</div>
+        </div>
+        <div>
+          <div class="text-xs font-black text-slate-800 dark:text-slate-200">${bmi.toFixed(1)}</div>
+          <div class="text-[10px] text-slate-500">IMC actual</div>
+        </div>
+      `;
+
+      listEl.innerHTML = logs.slice().reverse().map((row, revIdx) => {
+        const idx = logs.length - 1 - revIdx;
+        const prev = idx > 0 ? logs[idx - 1] : null;
+        const stepDiff = prev ? (row.weight - prev.weight) : 0;
+        const diffLabel = idx === 0 ? 'Inicio' : `${stepDiff > 0 ? '+' : ''}${stepDiff.toFixed(1)} kg vs ant.`;
+        return `
+          <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl px-3 py-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 dark:text-white">${row.date} • ${row.weight.toFixed(1)} kg ${row.waist ? `• ${row.waist} cm` : ''}</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${row.note || ''}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold shrink-0 ${stepDiff <= 0 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-amber-100 text-amber-800'}">${diffLabel}</span>
+          </div>
+        `;
+      }).join('');
     }
 
     // INITIALIZATION & EVENT HANDLERS
@@ -1422,7 +2142,7 @@
         document.getElementById('modal-exercise-detail').classList.add('hidden');
       };
 
-      // Top Tab switching (Full-Body / Clasica / Comidas)
+      // Top Tab switching (Torso-Pierna / Full-Body / Clasica / Comidas)
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.onclick = () => {
           haptic();
@@ -1431,17 +2151,9 @@
             switchView('meals');
           } else {
             currentTab = tab;
+            currentDay = '1';
             switchView('workout');
           }
-        };
-      });
-
-      // Day switching (1 / 2 / 3)
-      document.querySelectorAll('.day-btn').forEach(btn => {
-        btn.onclick = () => {
-          haptic();
-          currentDay = btn.dataset.day;
-          renderApp();
         };
       });
 
@@ -1518,8 +2230,39 @@
         document.getElementById('floating-timer-bar').classList.add('hidden');
       };
 
-      // Meal select change
+      // Meal select change & shopping / tracking actions
       document.getElementById('meal-day-select').onchange = renderMeals;
+
+      document.getElementById('btn-reset-shopping').onclick = () => {
+        if (confirm("¿Desmarcar todos los productos de la lista de compras?")) {
+          appData.shoppingChecked = {};
+          saveData();
+          renderShoppingList();
+          safeCreateIcons();
+        }
+      };
+
+      document.getElementById('btn-add-track').onclick = () => {
+        const w = parseFloat(document.getElementById('track-input-weight').value);
+        if (!w || w < 40 || w > 250) {
+          return alert("Ingresá un peso válido en kg (ej: 96.5).");
+        }
+        const waistRaw = parseFloat(document.getElementById('track-input-waist').value);
+        const note = document.getElementById('track-input-note').value.trim() || "Control quincenal";
+        const now = new Date();
+        const dateStr = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+        appData.tracking.push({
+          date: dateStr,
+          weight: w,
+          waist: !isNaN(waistRaw) && waistRaw > 0 ? waistRaw : null,
+          note
+        });
+        saveData();
+        document.getElementById('track-input-weight').value = '';
+        document.getElementById('track-input-waist').value = '';
+        document.getElementById('track-input-note').value = '';
+        renderTracking();
+      };
 
       // Add Exercise Modal
       document.getElementById('btn-add-exercise').onclick = () => {
@@ -1601,39 +2344,58 @@
         }
         const wb = XLSX.utils.book_new();
 
+        const tpRows = [["Día", "Grupo", "Ejercicio", "Series", "Reps", "Carga (Kg)", "Notas"]];
+        Object.keys(appData.torsopierna.days).forEach(d => {
+          const dayInfo = appData.torsopierna.days[d];
+          dayInfo.exercises.forEach(ex => {
+            tpRows.push([`${dayInfo.label || 'Día ' + d} (${dayInfo.subtitle})`, ex.group, ex.name, ex.series, ex.reps, ex.weight, ex.notes || ""]);
+          });
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tpRows), "Torso Pierna 4D");
+
         const fbRows = [["Día", "Grupo", "Ejercicio", "Series", "Reps", "Carga (Kg)", "Notas"]];
-        ['1', '2', '3'].forEach(d => {
+        Object.keys(appData.fullbody.days).forEach(d => {
           appData.fullbody.days[d].exercises.forEach(ex => {
             fbRows.push([`Día ${d}`, ex.group, ex.name, ex.series, ex.reps, ex.weight, ex.notes || ""]);
           });
         });
-        const wsFB = XLSX.utils.aoa_to_sheet(fbRows);
-        XLSX.utils.book_append_sheet(wb, wsFB, "Rutina FULL-Body");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(fbRows), "Rutina FULL-Body");
 
         const mgRows = [["Día", "Grupo", "Ejercicio", "Series", "Reps", "Carga (Kg)", "Notas"]];
-        ['1', '2', '3'].forEach(d => {
+        Object.keys(appData.magnum.days).forEach(d => {
           appData.magnum.days[d].exercises.forEach(ex => {
             mgRows.push([`Día ${d}`, ex.group, ex.name, ex.series, ex.reps, ex.weight, ex.notes || ""]);
           });
         });
-        const wsMG = XLSX.utils.aoa_to_sheet(mgRows);
-        XLSX.utils.book_append_sheet(wb, wsMG, "Rutina Kratos Clasica");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mgRows), "Rutina Kratos Clasica");
 
         const mealDays = Object.keys(appData.comidas);
         const comRows = [
           ["Comida", ...mealDays],
+          ["Macros", ...mealDays.map(d => appData.comidas[d].macros || "")],
           ["Desayuno", ...mealDays.map(d => appData.comidas[d].desayuno)],
           ["Almuerzo", ...mealDays.map(d => appData.comidas[d].almuerzo)],
           ["Merienda", ...mealDays.map(d => appData.comidas[d].merienda)],
           ["Cena", ...mealDays.map(d => appData.comidas[d].cena)]
         ];
-        const wsCom = XLSX.utils.aoa_to_sheet(comRows);
-        XLSX.utils.book_append_sheet(wb, wsCom, "Comidas");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(comRows), "Plan Semanal");
+
+        const shopRows = [["Listo", "Categoría", "Producto", "Cantidad", "Notas"]];
+        (appData.shoppingItems || []).forEach(it => {
+          shopRows.push([appData.shoppingChecked?.[it.id] ? "Sí" : "No", it.cat, it.name, it.qty, it.note]);
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(shopRows), "Lista de Compras");
+
+        const trackRows = [["Fecha", "Peso (kg)", "Cintura (cm)", "Nota"]];
+        (appData.tracking || []).forEach(t => {
+          trackRows.push([t.date, t.weight, t.waist || "", t.note || ""]);
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(trackRows), "Seguimiento");
 
         XLSX.writeFile(wb, `Rutina_Kratos_Actualizada_${new Date().toISOString().slice(0,10)}.xlsx`);
       };
 
-      // Import JSON
+      // Import JSON (supports both older backups and Torso/Pierna backups)
       document.getElementById('file-import').onchange = (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -1641,8 +2403,9 @@
         reader.onload = (evt) => {
           try {
             const imported = JSON.parse(evt.target.result);
-            if (imported.fullbody && imported.magnum) {
+            if ((imported.fullbody && imported.magnum) || imported.torsopierna) {
               appData = imported;
+              ensureAppDataStructure();
               saveData();
               renderApp();
               alert("¡Copia restaurada exitosamente!");
@@ -1667,7 +2430,7 @@
       };
 
       // OFFLINE CACHE & CONNECTIVITY MANAGEMENT
-      const OFFLINE_CACHE_NAME = 'kratos-gym-v1';
+      const OFFLINE_CACHE_NAME = 'kratos-gym-v2';
       const OFFLINE_ASSETS = [
         './',
         './index.html',
@@ -1679,16 +2442,22 @@
         './vendor/qrcode.min.js',
         './vendor/xlsx.full.min.js',
         './images/exercises/banco_scott.jpg',
+        './images/exercises/bici_fija.jpg',
         './images/exercises/camilla_isquios.jpg',
+        './images/exercises/crunch_polea.jpg',
         './images/exercises/curl_barra.jpg',
         './images/exercises/dorsalera_polea.jpg',
         './images/exercises/extension_polea.jpg',
+        './images/exercises/extension_sobre_cabeza.jpg',
+        './images/exercises/face_pull.jpg',
         './images/exercises/gemelos_parado.jpg',
         './images/exercises/hack.jpg',
         './images/exercises/martillo.jpg',
+        './images/exercises/movilidad_plancha.jpg',
         './images/exercises/peck_deck.jpg',
         './images/exercises/prensa_45.jpg',
         './images/exercises/press_hammer.jpg',
+        './images/exercises/press_inclinado.jpg',
         './images/exercises/press_maquina.jpg',
         './images/exercises/press_plano.jpg',
         './images/exercises/remo_polea_baja.jpg',
@@ -1729,7 +2498,7 @@
           if (cachedCount >= OFFLINE_ASSETS.length) {
             badge.textContent = `Listo ✓ (${cachedCount}/${OFFLINE_ASSETS.length})`;
             badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300';
-            desc.textContent = '✅ Toda tu rutina, botones y las 17 fotos ya están guardadas en tu celular. Funciona 100% sin señal en el gimnasio.';
+            desc.textContent = '✅ Toda tu rutina, botones y las 23 fotos ya están guardadas en tu celular. Funciona 100% sin señal en el gimnasio.';
           } else {
             badge.textContent = `Parcial (${cachedCount}/${OFFLINE_ASSETS.length})`;
             badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-500/20 dark:text-amber-300';
